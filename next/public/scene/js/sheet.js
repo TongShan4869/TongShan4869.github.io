@@ -14,7 +14,7 @@ export const THINGS = {
   microphone: { near: 3, look: { gain: 1.1, lift: .0 }, around: { kind: 'orbits', at: [.54, .80], h: 1.9, rings: [.20, .33, -.47, .70], from: .3, star: [1, .62, .10], tall: { rings: [.20, .31, -.42] } } },
   inkstand: { near: 3, look: { gain: 1.12, lift: .0 }, around: { kind: 'orbits', at: [.505, .76], h: 2.3, rings: [.20, .32, -.45, .62], from: .3, star: [2, 3.86, .15], tall: { star: [2, 5.64, .13] } } },
   microscope: { near: 3, look: { gain: 1.1, lift: .0 }, around: { kind: 'orbits', at: [.23, .67], h: 1.7, rings: [.20, .32, -.45, .58], from: .3, star: [1, 2.6, .10] } },
-  photo: { around: { kind: 'orbits', at: [.5, .5], h: 2.9, rings: [.40, -.52, .66, .84], from: .3, to: .52, top: .47, star: [0, 3.39, .15], tall: { to: 3, top: 9, foot: -.37, star: [1, 3.68, .20] } } },
+  photo: { around: { kind: 'orbits', at: [.5, .5], h: 2.9, rings: [.40, -.52, .66, .84], from: .3, to: .52, top: .47, star: [0, 3.39, .15], tall: { to: 3, top: 9, foot: -.37, star: [1, 3.68, .20] }, upright: { to: 3, top: .43, foot: -.37, star: [2, 2.75, .20] } } },
   letterbox: { near: 3, look: { gain: 1.2, lift: .03 }, around: { kind: 'orbits', at: [.48, .42], h: 2.1, rings: [.31, .42, -.51, .60], top: .39, from: .3, star: [1, .62, .12], tall: { top: .33 } } },
 };
 const MAPS = new Map(), pics = el => [...el.querySelectorAll('[data-cut], [data-around]')].map(e => e.dataset.cut ?? e.dataset.around).filter(n => THINGS[n]?.look);
@@ -47,7 +47,7 @@ export class Sheet {
   // the thing itself, and round it one family of thin circles with a star on one of them
   thing(e, i) {
     const name = e.dataset.cut ?? e.dataset.around, T = THINGS[name]; if (!T) return; const bw = e.offsetWidth, bh = e.offsetHeight, t = MAPS.get(name), w = t?.userData.w ?? bw, h = t?.userData.h ?? bh, k = Math.min(bw / w, bh / h), hh = h * k, ww = w * k, up = 1; if (hh < 4) return;
-    if (t) { const m = new THREE.Mesh(quad, cutout(t, { grain: .28, ...T.look })); m.scale.set(ww, hh, 1); this.hang(m, e, { near: T.near, order: 2, drift: .005, phase: i * 2 }); } const A = 'bare' in e.dataset || !T.around ? null : this.W > 760 ? T.around : { ...T.around, ...T.around.tall }; if (!A) return;
+    if (t) { const m = new THREE.Mesh(quad, cutout(t, { grain: .28, ...T.look })); m.scale.set(ww, hh, 1); this.hang(m, e, { near: T.near, order: 2, drift: .005, phase: i * 2 }); } const A = 'bare' in e.dataset || !T.around ? null : { ...T.around, ...(this.W <= 760 ? T.around.tall : this.H >= this.W ? T.around.upright : null) }; if (!A) return;
     const cx = (A.at[0] - .5) * ww * up, cy = -(A.at[1] - .5) * hh, near = -9, s = new THREE.Mesh(two, shape(A.kind, { rings: A.rings, wide: 1.1, alpha: .62, n: 34, m: .13, dash: .34, hollow: 2.6, spin: .016, glow: .35, from: A.from, to: A.to, top: A.top, foot: A.foot })); s.scale.setScalar(A.h * hh / 2); this.hang(s, e, { near, put: [cx, cy] });
     if (A.star) { const [ring, a, size] = A.star, R = A.rings[ring] * A.h * hh / 2, b = new THREE.Mesh(two, shape('star', { col: INK.coal })); b.scale.set(size * hh / 2, size * hh * .72, 1); this.hang(b, e, { near: near + .2, put: [cx + Math.cos(a) * R, cy + Math.sin(a) * R], drift: .004, phase: 1 }); }
   }

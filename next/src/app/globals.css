@@ -111,7 +111,7 @@ mark { background: none; color: var(--line); font-weight: 700; }
 .part .more { margin-top: 1.7em; }
 .some .slips { margin-top: -1.1vw; grid-template-columns: repeat(auto-fit, minmax(min(100%, max(20em, 40%)), 1fr)); }
 .some .thing { position: absolute; right: 5vw; top: -8vh; width: min(27vw, 460px); aspect-ratio: 1138 / 1000; }
-.latest { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 36em); gap: 0 6vw; align-items: start; }
+.latest { display: grid; grid-template-columns: minmax(34vw, 1fr) minmax(0, 36em); gap: 0 6vw; align-items: start; }
 .latest .thing { grid-column: 1; width: min(21vw, 320px); aspect-ratio: 482 / 860; margin: -5vw 0 0 11vw; }
 .latest .tape { grid-column: 2; grid-row: 1 / span 3; }
 .latest .more { grid-column: 2; }
@@ -143,7 +143,7 @@ mark { background: none; color: var(--line); font-weight: 700; }
 .head .microscope { right: 2.500vw; top: 14vh; width: min(20vw, 40vh); aspect-ratio: 613 / 1200; }
 .head-microscope .word { --size: min(11.400vw, 204px); }
 .head-microscope .sign { left: 34%; top: 8vh; width: 46vw; height: min(60vh, 34vw); }
-.head .letterbox { right: 9vw; top: 10vh; width: min(29vw, 56vh); aspect-ratio: 815 / 1100; }
+.head .letterbox { right: 9vw; top: min(10vh, 5vw); width: min(29vw, 56vh); aspect-ratio: 815 / 1100; }
 .head-letterbox .sign { left: 24%; }
 .head-projects { min-height: min(60vh, 36vw); }
 .lost .head { min-height: calc(100vh - 6em); }
@@ -161,7 +161,7 @@ mark { background: none; color: var(--line); font-weight: 700; }
 .plain .stars li { break-inside: avoid; }
 
 /* ---- news */
-.news { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 41em); gap: 0 5vw; padding: 0 5vw 9vh var(--edge); margin-top: -3vh; }
+.news { display: grid; grid-template-columns: minmax(15em, 1fr) minmax(0, 41em); gap: 0 5vw; padding: 0 5vw 9vh var(--edge); margin-top: -3vh; }
 .news .tape { width: 100%; font-size: 1.09em; }
 .news > div { position: sticky; top: 100px; align-self: start; padding-top: 7vh; }
 .say { font: 500 italic clamp(24px, 2.500vw, 46px)/1.2 var(--display); letter-spacing: -.005em; max-width: 13em; text-wrap: balance; }
@@ -328,6 +328,14 @@ html:not(.gl) i.world { background: 50% / contain no-repeat; } html:not(.gl) .wo
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01s !important; } }
 @media print { #view, .top, .cut, .sign, .play, .back, .foot { display: none !important; } html, .sheet, .leaf { background: none; } .gl .word { color: inherit; } .word { --size: 44px; padding: 0; } .head { min-height: 0; } .cover { height: auto; } .cv { break-inside: auto; } .cv > h2 { position: static; } }
 
+/* ---- an upright tablet: narrow and high, so what hangs from the top goes by the width */
+@media (min-width: 761px) and (max-aspect-ratio: 1/1) {
+  .head-typewriter { min-height: calc(min(12vh, 110px) + 42vw); } .head .typewriter { top: calc(min(12vh, 110px) + 12vw); }
+  .head-microphone .sign { top: 5vw; } .head .microscope { top: 8vw; }
+  .some .thing { top: calc(9vh - 9.500vw); }
+  .about { display: block; padding: 12vh var(--edge) 6vh; } .photo { width: min(54vw, 36vh); margin: 0 3vw 7vw auto; } .me { max-width: 36em; font-size: 2.350vw; } .me h2 { font-size: 6.400vw; }
+}
+
 /* ---- phones and narrow windows */
 #menu, .fold { display: none; }
 @media (max-width: 760px) {
@@ -368,8 +376,8 @@ html:not(.gl) i.world { background: 50% / contain no-repeat; } html:not(.gl) .wo
   .head-microphone > .word { --size: 45vw; } .head .microphone { right: 8vw; top: 32svh; width: min(52vw, 26svh); } .head-microphone .sign { left: 6vw; top: 29svh; width: 40vw; height: 44svh; }
   .head-inkstand > .word { --size: 51vw; } .head .inkstand { right: -3vw; top: 40svh; width: min(86vw, 43svh); }
   .head-microscope > .word { --size: 20vw; white-space: normal; width: min-content; } .head .microscope { right: 5vw; top: 36svh; width: min(52vw, 24svh); } .head-microscope .sign { left: 6vw; top: 10svh; width: 90vw; height: 34svh; } .head-microscope .more { position: absolute; left: var(--edge); top: 69svh; }
-  .head-letterbox > .word { --size: 30.500vw; } .head .letterbox { right: 4vw; top: 36svh; width: min(72vw, 32svh); }
-  .lost .head { min-height: 97svh; } .lost .head > .word { --size: 30vw; } .lost .head .letterbox { top: 54svh; width: min(64vw, 29svh); }
+  .head-letterbox > .word { --size: 30.500vw; } .head .letterbox { right: 4vw; top: 43svh; width: min(64vw, 27.500svh); } .head-letterbox .sign { left: 5vw; top: 7svh; width: 90vw; height: 41svh; }
+  .lost .head { min-height: 97svh; } .lost .head > .word { --size: 30vw; } .lost .head .letterbox { top: 60svh; width: min(60vw, 27svh); } .lost .head .sign { left: 34vw; top: 8svh; width: 62vw; height: 50svh; }
   .head-projects { min-height: 56svh; } .head-projects > .word { --size: 29vw; } .head-projects .sign { left: 22vw; top: 9svh; width: 76vw; height: 46svh; }
 
   .years { padding-top: 2vh; } .year { display: block; padding: 1em 0 1.6em; } .year > h2 { position: static; font-size: 24vw; margin: 0 0 -.115em -.02em; }

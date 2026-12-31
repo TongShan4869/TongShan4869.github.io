@@ -10,7 +10,7 @@ export default function NotFound() {
       <Page className="lost">
         <Head word="Wrong address" sign="?" cut="letterbox">
           <p className="lead">No page lives here.</p>
-          <p className="more"><a href="/">Back to the first page <Arrow /></a></p>
+          <p className="more"><a className="leaf" href="/">Back to the first page <Arrow /></a></p>
         </Head>
       </Page>
     </SiteLayout>

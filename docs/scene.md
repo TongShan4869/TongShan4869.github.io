@@ -37,7 +37,7 @@ The page tells the canvas what to paint through attributes: `data-word`, `data-s
 - `npm run dev` for texts and layout. There every link loads its page as usual.
 - For the real thing: `npm run build`, then serve `next/out` with any static server.
 - `node scripts/preview.mjs DIR` after a build writes a copy of the site that works from a single address (`#publications`, `#projects-…`), for a private preview.
-- Try at least 1512 x 754, 390 x 844 and 844 x 390, a study, and a page with *reduced motion*.
+- Try at least 1512 x 754, 390 x 844, 844 x 390 and an upright tablet (820 x 1180, it has rules of its own in `globals.css`), a study, and a page with *reduced motion*.
 - On phones the bar of the browser may lie over the foot of the window. The first page is laid out for the height that is left (`.seen`, `fit()` in `gl.js`).
 - The canvas never paints more points than the machine manages: when pictures come late it lowers the number of points (`keepPace` in `main.js`).
 
