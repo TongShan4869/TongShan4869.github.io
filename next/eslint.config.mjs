@@ -12,7 +12,11 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Plain modules that go to the browser as they are, and a packed library
+    "public/**",
   ]),
+  // The exported pages run without Next.js in the browser (scripts/finish.mjs), so links and images are plain ones, and the one script is a module
+  { rules: { "@next/next/no-html-link-for-pages": "off", "@next/next/no-img-element": "off", "@next/next/no-sync-scripts": "off" } },
 ]);
 
 export default eslintConfig;

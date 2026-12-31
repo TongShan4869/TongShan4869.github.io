@@ -10,6 +10,25 @@ export default config({
       format: { contentField: "body" },
       schema: {
         title: fields.slug({ name: { label: "Title" } }),
+        short: fields.text({
+          label: "Short Title (for tags and headings, optional)",
+        }),
+        venue: fields.text({
+          label: "Where and When (for example: J. Neurosci. 2026)",
+        }),
+        world: fields.select({
+          label: "Animated World",
+          description: "Which moving picture belongs to this study",
+          options: [
+            { label: "None (uses the cover image)", value: "" },
+            { label: "Two punched tapes (Chimeric Music)", value: "chimera" },
+            { label: "Tunnel of leaping cats (Temporal Integration)", value: "temporal" },
+            { label: "Mountains of brainstem responses (ABR)", value: "abr" },
+            { label: "Snow on a screen (Speech in Noise)", value: "speech" },
+            { label: "Figures of two tones (Consonance)", value: "consonance" },
+          ],
+          defaultValue: "",
+        }),
         description: fields.text({
           label: "Short Description",
           multiline: true,
