@@ -1,6 +1,9 @@
 # TongShan4869.github.io
 
-Personal website — built with Next.js, Tailwind CSS, Framer Motion, and Keystatic CMS.
+Personal academic site of Tong Shan: https://tongshan4869.github.io. A printed paper collage that one walks into, built with Next.js, three.js and Keystatic CMS.
+
+- What it should look like and why: [DESIGN.md](DESIGN.md)
+- How the pictures are made, how to add a study, where the photographs come from: [docs/scene.md](docs/scene.md)
 
 ## Development
 
@@ -19,8 +22,8 @@ cd next
 npm run build
 ```
 
-Static output is generated in `next/out/`.
+Static output is generated in `next/out/`. The two folders `src/app/api` and `src/app/keystatic` only work in development; the workflow removes them before it builds.
 
 ## Deployment
 
-Deployed to GitHub Pages via GitHub Actions on push to `rebuild/nextjs` branch.
+Deployed to GitHub Pages via GitHub Actions on every push to `master`.

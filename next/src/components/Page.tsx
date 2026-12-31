@@ -23,7 +23,7 @@ export default async function Page({ here, className, children }: { here?: Here;
       <footer className="foot">
         <p className="copy">© {new Date().getFullYear()} {site?.name ?? "Tong Shan"}</p>
         <p>Get in touch: <a href={`mailto:${site?.email}`}>{site?.email}</a></p>
-        <p className="credit">Collage pieces: Smithsonian Open Access (National Museum of American History, National Postal Museum), public domain.</p>
+        <p className="credit">Most collage pieces: Smithsonian Open Access (National Museum of American History, National Postal Museum), public domain.</p>
       </footer>
     </div>
   );

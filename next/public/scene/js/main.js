@@ -19,13 +19,14 @@ async function start() {
   view.addEventListener('webglcontextlost', e => { e.preventDefault(); S.lost = true; }); view.addEventListener('webglcontextrestored', () => location.reload());
   const cam = new THREE.PerspectiveCamera(FOV, 1, .1, 400), flatCam = new THREE.Camera(), low = new THREE.Scene().add(ground()), top = new THREE.Scene().add(tooth()), veil = curtain(), look = { x: 0, y: 0, tx: 0, ty: 0 }, ray = new THREE.Raycaster(), mouse = new THREE.Vector2(9, 9), tmp = new THREE.Vector3(), eye = { p: new THREE.Vector3(), q: new THREE.Quaternion() };
   // view = the page that is shown: { main, home, sheet, world, id }; pass = -1 not there yet, 0 there, 1 left behind; flight = on the way through a door, g = how far
-  const S = { view: null, pass: 0, flight: null, door: null, g: 0, t: 6, slow: 1, F: null, W: 1, H: 1, dpr: 1, hot: null, asked: null, turn: null, row: null, before: null, grow: 0, load: 0, run: null, going: false, later: null, live: 0, still: 0, over: false, lost: false, tags: [] }; window.scene = { S, U, renderer };
+  const S = { view: null, pass: 0, flight: null, door: null, g: 0, t: 6, slow: 1, F: null, W: 1, H: 1, V: 1, dpr: 1, hot: null, asked: null, turn: null, row: null, before: null, grow: 0, load: 0, run: null, going: false, later: null, live: 0, still: 0, over: false, lost: false, tags: [] }; window.scene = { S, U, renderer };
   const steps = new Steps(), route = new Route(go), worlds = new Map(), openWorld = id => { if (!worlds.has(id)) worlds.set(id, import(`./worlds/${id}.js`).then(m => m.default()).then(async w => { await renderer.compileAsync(w.scene, w.cam).catch(() => {}); return w; }).catch(e => { worlds.delete(id); throw e; })); return worlds.get(id); };
 
-  // ---- size: never more points than the machine can paint
+  // ---- size: never more points than the machine can paint. The canvas is as high as the window of a phone gets when the bar of the browser is folded away, seen = as high as it is with the bar
+  const seen = Object.assign(document.createElement('i'), { className: 'seen' }); document.body.append(seen);
   function size() {
-    const W = S.W = view.clientWidth || innerWidth, H = S.H = view.clientHeight || innerHeight, fine = Math.min(devicePixelRatio || 1, 2), most = Math.min(4.4e6, W * H * fine * fine) * S.slow; S.dpr = 'test' in root.dataset ? devicePixelRatio : Math.max(.75, Math.min(fine, Math.sqrt(most / (W * H)))); renderer.setPixelRatio(S.dpr); renderer.setSize(W, H, false);
-    const F = S.F = fit(W, H); U.frame.value.set(F.w / (16 / 9), F.y); U.px.value = S.dpr; U.res.value.set(view.width, view.height); root.style.setProperty('--u', (H / F.y).toFixed(2) + 'px'); S.hall?.dispose(); S.hall = null; S.fresh = true;
+    const W = S.W = view.clientWidth || innerWidth, H = S.H = view.clientHeight || innerHeight, V = S.V = Math.min(H, seen.offsetHeight || H), fine = Math.min(devicePixelRatio || 1, 2), most = Math.min(4.4e6, W * H * fine * fine) * S.slow; S.dpr = 'test' in root.dataset ? devicePixelRatio : Math.max(.75, Math.min(fine, Math.sqrt(most / (W * H)))); renderer.setPixelRatio(S.dpr); renderer.setSize(W, H, false);
+    const F = S.F = fit(W, H, V); U.frame.value.set(F.w / (16 / 9), F.all); U.px.value = S.dpr; U.res.value.set(view.width, view.height); root.style.setProperty('--u', F.px.toFixed(2) + 'px'); S.hall?.dispose(); S.hall = null; S.fresh = true;
   }
   // fewer points for a machine that is late with its pictures. If two such steps win no time, they are taken back: then it is not the number of points that holds things up
   const pace = { took: [], cuts: 0, from: 1, was: 0 };
@@ -84,7 +85,7 @@ async function start() {
   }
   function labels(V) {
     const h = V.home; if (!h) return; const on = !S.going && h.start < -50 && h.walk.near > .55 && steps.y < steps.end - 2 ? h.walk.stop.doors : []; for (const q of S.tags) { const D = on.find(D => D.id === q.id); if (q.on !== !!D) q.el.classList.toggle('on', q.on = !!D); if (!D && !h.walk.stop.doors.some(d => d.id === q.id)) continue; const d = D ?? h.doors.find(d => d.id === q.id); if (!d || S.flight) continue;
-      tmp.set(...d.tag, 0).applyMatrix4(d.group.matrixWorld).project(cam); const x = clamp((tmp.x * .5 + .5) * S.W, 10, S.W - q.w - 10), y = clamp((.5 - tmp.y * .5) * S.H, 60, S.H - q.h - 12); q.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`; }
+      tmp.set(...d.tag, 0).applyMatrix4(d.group.matrixWorld).project(cam); const x = clamp((tmp.x * .5 + .5) * S.W, 10, S.W - q.w - 10), y = clamp((.5 - tmp.y * .5) * S.H, 60, S.V - q.h - 12); q.el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`; }
   }
   function draw(t, dt) {
     const V = S.view, y = steps.y, k = r => 1 - Math.exp(-dt * r); U.time.value = t; look.x += (look.tx - look.x) * k(3.6); look.y += (look.ty - look.y) * k(3.6); if (!V) return;
@@ -111,7 +112,7 @@ async function start() {
   // the page about Tong lies at the end of the walk: it comes nearer in its place while one takes the last step
   function about(y) { const el = S.about; if (!el) return; const u = clamp(y / S.H - 1), on = u > .55; if (S.up === u) return; S.up = u; const e = smooth(.58, 1, u); el.style.visibility = on ? '' : 'hidden'; el.style.opacity = u === 1 ? '' : e.toFixed(3); el.style.transform = u === 1 ? '' : `translateY(${(y - steps.end).toFixed(2)}px) scale(${lerp(.80, 1, e).toFixed(4)})`; }
   // the first thing one sees: the nerve cell grows as fast as the page comes in. Then the letters are set, and the collage is laid down
-  function opening(h, t, dt) { const to = h.start === WAIT ? .18 + .52 * S.load : 1.35; S.grow = Math.min(to, S.grow + dt * (h.start === WAIT ? .5 : .75)); for (const m of h.cell) m.material.uniforms.uGrow.value = S.grow; h.nerve && (h.nerve.uDraw.value = h.start === WAIT ? 0 : h.start < -50 ? 1e4 : 150 * ease.inOut(clamp((t - h.start - .7) / 1.9))); }
+  function opening(h, t, dt) { const to = h.start === WAIT ? .18 + .52 * S.load : 1.35; S.grow = calm.matches ? 1.35 : Math.min(to, S.grow + dt * (h.start === WAIT ? .5 : .75)); for (const m of h.cell) m.material.uniforms.uGrow.value = S.grow; h.nerve && (h.nerve.uDraw.value = h.start === WAIT ? 0 : h.start < -50 ? 1e4 : 150 * ease.inOut(clamp((t - h.start - .7) / 1.9))); }
 
   let last = performance.now(); function frame(now) {
     const took = (now - last) / 1000, dt = clamp(took, 0, .05); last = now; if (document.hidden || S.lost) return; if (S.view) keepPace(took); S.t += calm.matches ? 0 : dt; const y = steps.update(dt, now); const rolled = y > (steps.on ? steps.end : 0) + 12; if (rolled !== S.rolled) root.classList.toggle('rolled', S.rolled = rolled);
@@ -120,12 +121,13 @@ async function start() {
 
   // ---- the window changed: fill it at once, and lay everything out again when it has come to rest
   let later; const again = () => { clearTimeout(later); later = setTimeout(async () => { if (S.going || S.run) return again(); if (!S.view || (S.view.F === S.F)) return; const V = S.view, at = steps.on ? steps.s : null; if (V.walk) await makeHome(); const N = await lay(V.main); N.F = S.F; if (at != null && at <= 2) steps.jump(Math.round(at) * S.H); }, 200); };
-  new ResizeObserver(() => { if (Math.abs(view.clientWidth - S.W) < 1 && Math.abs(view.clientHeight - S.H) < 1) return; const same = S.view?.F === S.F; size(); if (S.view && same) S.view.F = null; again(); }).observe(view); addEventListener('load', () => S.view?.sheet?.measure(), true); steps.leap = async y => { await run(.16, u => { S.pass = u; }); steps.jump(y); await run(.2, u => { S.pass = u - 1; }); S.pass = 0; };
+  const watch = new ResizeObserver(() => { if (Math.abs(view.clientWidth - S.W) < 1 && Math.abs(view.clientHeight - S.H) < 1 && Math.abs(Math.min(S.H, seen.offsetHeight || S.H) - S.V) < 1) return; const same = S.view?.F === S.F, at = !steps.on ? null : held && performance.now() - held.t < 300 ? held.s : steps.s; held = null; size(); if (S.view && same) S.view.F = null; if (at != null && at <= 2.01 && !S.going) { steps.use(true, S.H); steps.jump(Math.round(at) * S.H); } again(); }); watch.observe(view); watch.observe(seen);
+  let held = null; addEventListener('resize', () => { held = steps.on ? { s: steps.s, t: performance.now() } : null; });      // a phone that is turned moves the page by itself: here is kept where one stood addEventListener('load', () => S.view?.sheet?.measure(), true); steps.leap = async y => { await run(.16, u => { S.pass = u; }); steps.jump(y); await run(.2, u => { S.pass = u - 1; }); S.pass = 0; };
 
   // ---- the beginning
   size(); steps.calm = calm.matches; const main = await route.first(), first = !!main.querySelector('.walk'), saved = history.state?.y ?? 0; let n = 0; const all = PICS.length + 2, one = p => p.then(x => { S.load = ++n / all; return x; }); await loadLetters();
   if (first) {
-    const begin = saved > S.H * .5 ? saved : 0, made = makeHome(s => { s.start = WAIT; if (!begin) { S.view = { main, walk: true, home: s, door: () => null }; steps.use(false, S.H); renderer.setAnimationLoop(frame); } }); for (const p of PICS) one(import('./gl.js').then(m => m.tex(p))).catch(() => {}); const s = await made; one(Promise.resolve()); await Sheet.ready(main); const V = await lay(main); V.F = S.F; if (begin) { steps.jump(begin); steps.use(true, S.H); s.start = -99; S.grow = 2; } else { await Promise.race([Promise.all(s.doors.slice(0, 2).map(D => openWorld(D.id).catch(() => {}))), pause(1500)]); s.start = calm.matches ? -99 : S.t + .1; if (calm.matches) S.grow = 1.35; }
+    const begin = saved > S.H * .5 ? saved : 0, made = makeHome(s => { s.start = WAIT; if (!begin) { S.view = { main, walk: true, home: s, door: () => null }; steps.use(false, S.H); renderer.setAnimationLoop(frame); } }); for (const p of PICS) one(import('./gl.js').then(m => m.tex(p))).catch(() => {}); const s = await made; one(Promise.resolve()); await Sheet.ready(main); const V = await lay(main); V.F = S.F; if (begin) { steps.jump(begin); steps.use(true, S.H); s.start = -99; S.grow = 2; } else { await Promise.race([Promise.all(s.doors.slice(0, 2).map(D => openWorld(D.id).catch(() => {}))), pause(1500)]); s.start = calm.matches ? S.t - 40 : S.t + .1; }
   } else { await prepare(main); const V = await lay(main); V.F = S.F; steps.jump(saved); S.pass = -1; run(calm.matches ? .2 : 1.0, u => { S.pass = V.world || calm.matches ? u - 1 : -((1 - u) ** 3); }).then(() => { S.pass = 0; }); }
   renderer.setAnimationLoop(frame); root.classList.add('ready'); if (!first) setTimeout(() => makeHome().catch(() => {}), 1200);
 }

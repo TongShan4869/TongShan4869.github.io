@@ -7,7 +7,11 @@ import { formatMonthYear } from "@/lib/date";
 
 type Params = { params: Promise<{ slug: string }> };
 export async function generateStaticParams() { return (await getAllPosts()).map((p) => ({ slug: p.slug })); }
-export async function generateMetadata({ params }: Params): Promise<Metadata> { const p = await getPost((await params).slug); return p ? { title: p.title, description: p.description ?? undefined } : { title: "Post not found" }; }
+export async function generateMetadata({ params }: Params): Promise<Metadata> {
+  const p = await getPost((await params).slug); if (!p) return { title: "Post not found" };
+  const title = p.title, description = p.description ?? undefined;
+  return { title, description, openGraph: { title, description, type: "article", publishedTime: p.date ?? undefined, images: [p.cover ?? "/scene/still/home.jpg"] } };
+}
 
 export default async function Post({ params }: Params) {
   const post = await getPost((await params).slug); if (!post) notFound(); const body = await post.body();

@@ -20,9 +20,9 @@ export default config({
           label: "Animated World",
           description: "Which moving picture belongs to this study",
           options: [
-            { label: "None (uses the cover image)", value: "" },
+            { label: "None", value: "" },
             { label: "Two punched tapes (Chimeric Music)", value: "chimera" },
-            { label: "Tunnel of leaping cats (Temporal Integration)", value: "temporal" },
+            { label: "A story wound into a watch (Temporal Integration)", value: "temporal" },
             { label: "Mountains of brainstem responses (ABR)", value: "abr" },
             { label: "Snow on a screen (Speech in Noise)", value: "speech" },
             { label: "Figures of two tones (Consonance)", value: "consonance" },

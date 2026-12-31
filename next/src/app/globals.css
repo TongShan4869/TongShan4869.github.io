@@ -47,6 +47,8 @@ main { position: relative; z-index: 1; overflow-x: clip; }
 
 /* ---- the first page */
 .walk { height: 300vh; }
+.gl .walk { touch-action: pinch-zoom; }      /* a finger walks, one step at a time: public/scene/js/steps.js */
+.seen { position: fixed; top: 0; width: 0; height: 100vh; height: 100svh; visibility: hidden; pointer-events: none; }
 .hud { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; overflow: clip; pointer-events: none; }
 .hud a { pointer-events: auto; }
 .doors { position: absolute; inset: 0; }
@@ -310,6 +312,7 @@ img.world { object-fit: contain; filter: grayscale(1); }
 .credit { margin-left: auto; font-size: .78em; opacity: .78; max-width: 40em; text-align: right; }
 
 @media (max-height: 600px), (max-width: 1000px) { .door { white-space: normal; max-width: 10.500em; padding: 5px 11px 7px; text-wrap: balance; } .door b { font-size: 16px; line-height: 1.12; } .door small { font-size: 10.500px; margin-top: 3px; } }
+@media (max-width: 480px) { .door b { font-size: 16px; font-size: min(16px, 2.550svh); } .door small { font-size: 10.500px; font-size: min(10.500px, 1.750svh); } }
 @media (max-height: 600px) and (min-width: 780px) { .door[data-door="temporal"] { white-space: nowrap; max-width: none; } .news { grid-template-columns: minmax(0, 1fr) minmax(0, 29em); } .say { font-size: 21px; } }
 
 /* ---- without the canvas (no WebGL, no script, something that cannot be fetched) the page is printed as it stands */
@@ -320,7 +323,7 @@ html:not(.gl) .first p { font: 500 italic clamp(22px, 2.700vw, 46px)/1.3 var(--d
 html:not(.gl) .doors { position: static; display: flex; flex-wrap: wrap; gap: 1em; margin-top: 5vh; } html:not(.gl) .door { position: static; } html:not(.gl) .about { margin-top: 0; }
 html:not(.gl) .cut[data-cut] { background: var(--img) 50% / contain no-repeat; }
 html:not(.gl) .sign::before { content: attr(data-sign); display: block; font: 800 min(44vw, 74vh)/1.1 var(--display); color: var(--ink); }
-html:not(.gl) .cover { background: #131218; } html:not(.gl) .top::before { opacity: 1; }
+html:not(.gl) .cover { background: #131218 var(--still, none) 60% 50% / cover; } html:not(.gl) .top::before { opacity: 1; }
 html:not(.gl) i.world { background: 50% / contain no-repeat; } html:not(.gl) .world.temporal { background-image: url("/scene/tex/watch.webp"); } html:not(.gl) .world.chimera { background-image: url("/scene/tex/cello.webp"); } html:not(.gl) .world.abr { background-image: url("/scene/tex/scope.webp"); } html:not(.gl) .world.consonance { background-image: url("/scene/tex/fork.webp"); } html:not(.gl) .world.speech { background-image: url("/scene/tex/tv.webp"); }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01s !important; } }
 @media print { #view, .top, .cut, .sign, .play, .back, .foot { display: none !important; } html, .sheet, .leaf { background: none; } .gl .word { color: inherit; } .word { --size: 44px; padding: 0; } .head { min-height: 0; } .cover { height: auto; } .cv { break-inside: auto; } .cv > h2 { position: static; } }
@@ -343,7 +346,7 @@ html:not(.gl) i.world { background: 50% / contain no-repeat; } html:not(.gl) .wo
   .ways:not(.out)::after { content: ""; position: absolute; right: 9.500vw; bottom: 26vw; width: 18vw; height: 36vw; background: var(--ink); clip-path: polygon(50% 0, 55% 36%, 63% 45%, 100% 50%, 63% 55%, 55% 64%, 50% 100%, 45% 64%, 37% 55%, 0 50%, 37% 45%, 45% 36%); }
   .ways:not(.out) a { position: relative; z-index: 1; width: max-content; padding: 0; font: 800 min(13.500vw, 9.200dvh)/1.16 var(--display); letter-spacing: -.012em; opacity: 1; }
   .ways:not(.out) a[aria-current] { color: var(--line); } .ways:not(.out) a::after { display: none; }
-  html:has(#menu:checked) { overflow: hidden; }
+  html:has(#menu:checked) { overflow: hidden; } .ways:not(.out) { touch-action: pinch-zoom; }
 
   /* the first page */
   .about { display: block; padding: 88px var(--edge) 5vh; }

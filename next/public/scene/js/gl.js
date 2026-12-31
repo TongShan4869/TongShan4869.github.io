@@ -42,10 +42,11 @@ export const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return 
 export const ease = { inOut: t => t < .5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2, out: t => 1 - (1 - t) ** 3, in: t => t * t * t };
 // two layouts, for a wide window (k = 1) and for an upright phone (k = 0); between them every piece sits somewhere on the way from one place to the other
 export const between = k => (wide, tall) => typeof wide === 'number' ? lerp(tall, wide, k) : k > .5 ? wide : tall;
-// how much of the sheet a window shows: w and y in screen heights, top = how high its upper edge is, px = CSS pixels to one screen height
-export function fit(W, H) { const A = W / H, k = clamp((A - .72) / .78), y = k < 1 ? lerp(1, WIDE / 1.5, k) : Math.max(1, WIDE / A); return { k, y, w: A * y, top: y - .5, px: H / y, tall: k < .5, W, H }; }
+// how much of the sheet a window shows: w and y in screen heights, top = how high its upper edge is, px = CSS pixels to one screen height.
+// V = how much of the window one really sees: on a phone the bar of the browser may lie over its foot. The picture is laid out for V; foot = what is painted below that, all = both together
+export function fit(W, H, V = H) { const A = W / V, k = clamp((A - .72) / .78), y = k < 1 ? lerp(1, WIDE / 1.5, k) : Math.max(1, WIDE / A), px = V / y, foot = (H - V) / px; return { k, y, w: A * y, top: y - .5, px, foot, all: y + foot, tall: k < .5, W, H }; }
 // the lens looks at the middle of the lowest screen height of the window; mid = 1: at the middle of the window
-export function aim(cam, { w, y }, mid = 0) { const t = tanHalf * cam.near, r = t * w, m = (y - 1) * mid; cam.projectionMatrix.makePerspective(-r, r, t * (2 * y - 1 - m), -t * (1 + m), cam.near, cam.far, cam.coordinateSystem); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); }
+export function aim(cam, { w, y, foot = 0 }, mid = 0) { const t = tanHalf * cam.near, r = t * w, m = (y - 1 - foot) * mid; cam.projectionMatrix.makePerspective(-r, r, t * (2 * y - 1 - m), -t * (1 + 2 * foot + m), cam.near, cam.far, cam.coordinateSystem); cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert(); }
 
 const base = new URL('../', import.meta.url);
 export async function bring(path) { const url = new URL(path, base); for (let n = 0; ; n++) try { const r = await fetch(url); if (r.ok) return r; throw new Error('missing: ' + url); } catch (e) { if (n === 2) throw e; await new Promise(r => setTimeout(r, 400 * 3 ** n)); } }

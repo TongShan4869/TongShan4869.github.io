@@ -2,27 +2,32 @@
 
 ## Project Overview
 
-Personal academic portfolio site for Tong Shan, deployed at https://tongshan4869.github.io. Built with Next.js, hosted on GitHub Pages via static export.
+Personal academic site of Tong Shan, deployed at https://tongshan4869.github.io. Built with Next.js as plain HTML pages, hosted on GitHub Pages. Its look is a printed paper collage that one walks into, the sister of [cuinmusic.com](https://cuinmusic.com/) with teal instead of pink.
+
+**Read before changing anything one can see:** [DESIGN.md](DESIGN.md) (the look and its rules) and [docs/scene.md](docs/scene.md) (how the pictures are made, how to add a study, where every photograph comes from).
 
 ## Repository Structure
 
-- `next/` — Next.js application (all source code lives here)
-  - `src/app/` — App Router pages: home, blog, contact, cv, news, projects, publications
-  - `src/app/api/` and `src/app/keystatic/` — Dev-only Keystatic CMS routes (excluded from production build)
-  - `src/components/` — React components
-  - `src/content/` — Content files (papers.bib, projects and blog posts and news as .mdoc, singletons as JSON)
-  - `src/lib/` — Utility functions
-  - `public/` — Static assets (images, fonts)
-  - `public/images/posts/` — Blog post images (cover images and inline images)
-- `.github/workflows/nextjs-deploy.yml` — CI/CD workflow
+- `next/`: Next.js application (all source code lives here)
+  - `src/app/(site)/`: the pages: home, projects, publications, news, blog, cv, contact
+  - `src/app/api/` and `src/app/keystatic/`: dev-only Keystatic CMS routes (removed before the production build)
+  - `src/app/globals.css`: the only style sheet, colours at its top
+  - `src/components/`: `Page` (frame of every page, with `Head`, `Cut`, `Arrow`, `Out`), `Publication`, `NewsTape`, `Links`, `Prose`
+  - `src/content/`: papers.bib, projects, blog posts and news as .mdoc, singletons as JSON
+  - `src/lib/`: reading the content, dates, BibTeX
+  - `public/scene/`: everything that paints: scripts, cut-out pictures, letters, stills. Plain JavaScript modules that go to the browser as they are, no build step
+  - `public/images/`, `public/files/`, `public/fonts/`
+  - `scripts/`: `finish.mjs` (part of the build), `preview.mjs`, and `scene/` (how pictures, letters and fonts were made)
+- `.github/workflows/nextjs-deploy.yml`: CI/CD workflow
+- `docs/plans/`: plans of the first version of the site (March 2026), history only
 
 ## Tech Stack
 
-- **Framework**: Next.js 15 (App Router) with TypeScript
-- **Styling**: Tailwind CSS v4 with `@tailwindcss/typography`
+- **Pages**: Next.js 15 (App Router) with TypeScript, static export
+- **Pictures**: three.js with own shaders on one canvas behind the text
+- **Styling**: plain CSS in one file. No Tailwind, no animation library
 - **CMS**: Keystatic (dev-only, local mode)
-- **Animations**: Framer Motion, Lenis (smooth scrolling)
-- **Deployment**: GitHub Pages via static export (`output: "export"`)
+- **Deployment**: GitHub Pages
 
 ## Development
 
@@ -30,50 +35,58 @@ Personal academic portfolio site for Tong Shan, deployed at https://tongshan4869
 cd next
 npm install
 npm run dev     # Dev server at localhost:3000 (includes Keystatic admin at /keystatic)
-npm run build   # Production static export to next/out/
+npm run build   # Production static export to next/out/ (first remove src/app/api and src/app/keystatic, as CI does)
 npm run lint    # ESLint
 ```
 
+`npm run dev` loads every link as a new page. For the way through a door and from page to page, build and serve `next/out` with any static server.
+
 ## Deployment
 
-- Pushes to `master` trigger GitHub Actions workflow
-- The workflow removes dev-only Keystatic routes (`src/app/api/`, `src/app/keystatic/`) before building, since they are incompatible with static export
+- Pushes to `master` trigger the GitHub Actions workflow
+- The workflow removes the dev-only Keystatic routes (`src/app/api/`, `src/app/keystatic/`) before building, since they are incompatible with static export
 - Build output (`next/out/`) is deployed to GitHub Pages
 
 ## Key Constraints
 
-- **Static export only**: No server-side features (API routes, SSR, middleware) in production. All pages must be statically exportable.
-- **Keystatic is dev-only**: The `src/app/api/` and `src/app/keystatic/` directories exist for local content editing but are stripped during CI build. Do not add production dependencies on these routes.
-- **Images must be unoptimized**: `next/image` optimization is disabled for static export compatibility.
+- **Static export only**: no server-side features (API routes, SSR, middleware) in production. All pages must be statically exportable.
+- **No client components**: the pages have no React in the browser. `scripts/finish.mjs` takes the scripts of Next.js out of the exported pages, so a component with `"use client"` would do nothing. What moves belongs in `public/scene/js`.
+- **Keystatic is dev-only**: do not add production dependencies on its routes.
 - **New dynamic routes** must include `generateStaticParams()` to work with static export.
+- **Every page must be readable without the canvas**: text, links and images are ordinary HTML. Without WebGL 2 the site shows the same pages in plain type.
 
-## Design & Animation Guidelines
+## Design in short
 
-- **Page headings** use static `h1` with `text-7xl md:text-9xl font-display font-bold tracking-tightest` and inline `style={{ color: "#ffffff" }}`. No `ScrollingMarquee` — use plain headings on all pages.
-- **Homepage section headings** (ABOUT, PUBLICATIONS) use `h2` with `text-7xl md:text-9xl font-display font-bold tracking-tightest` matching page heading size. Add `relative z-10` to prevent waveform animation from obscuring text.
-- **Subpage section headings** (e.g., CV subsections) use `h2` with `text-3xl md:text-5xl` wrapped in `AnimateOnScroll` with inline `style={{ color: "#ffffff" }}`.
-- **Page layout padding**: Use `px-8 md:px-16 lg:px-16` consistently across pages. No `max-w` centering — content goes edge-to-edge with padding.
-- **Hover/transition speeds** should be slow and smooth: use `duration-1000` for publication cards, `duration-700` for other interactions, with `ease-[cubic-bezier(0.32,0.72,0,1)]`.
-- **Custom cursor**: Uses `mix-blend-difference` with spring physics (`stiffness: 200, damping: 25, mass: 0.8`). Add `data-cursor="view"` to clickable cards (projects, publications) for the enlarged "View" cursor effect.
-- **Publication cards** (homepage): Transparent background, `hover:bg-white` with text color inversion. Author "Shan" highlighted in accent color. Cards link directly to DOI.
-- **Publication entries** (publications page): No hover effect (`hover={false}`), journal/year shown below authors, larger title font (`text-lg md:text-xl`).
-- **About section** (homepage): Has a full-width white strip with "Hey there! I am Tong (aka. Cu)." between the ABOUT heading and bio text. Bio text uses `ScrollRevealText`. Social links and a "Music Portfolio" button (linking to cuinmusic.com) appear below.
-- **CV content descriptions**: Use semicolons (`;`) as separators in JSON — the `CVTimeline` component splits on semicolons to render bullet points. Do not use periods as separators (they break on abbreviations like "K. Maddox").
-- **Contact page**: Social links are driven by `siteSettings` keys. A standalone "Music Portfolio" link to cuinmusic.com is appended after the dynamic social links.
+The whole of it is in [DESIGN.md](DESIGN.md).
+
+- Whatever is in a picture has to do with the page it leads to, and one sees that at a glance.
+- Paper, grey photographs, black type and one ink: teal. No second accent colour.
+- Every page has one large word, one large sign, one thing and one family of thin lines. Neither crowded nor empty.
+- One push of the wheel, of a finger or of a key is one step on the first page. No words that tell people to scroll.
+- Slow and calm movement; everything stands still with *reduced motion*.
+
+## Projects
+
+- Projects live in `src/content/projects/<slug>/index.mdoc`.
+- `short` is the name on tags and headings (the full `title` stands above the text of the study), `venue` the small line under it, `world` the picture that belongs to it. Without `world` the study shows a plain cover.
+- The five studies on the first page and their places are written in `public/scene/js/home.js`.
+
+## CV
+
+- **Content descriptions**: use semicolons (`;`) as separators in JSON. The CV page splits on semicolons and starts a new line for each. Do not use periods as separators (they break on abbreviations like "K. Maddox").
 
 ## Blog Posts
 
 - Blog posts live in `src/content/posts/<slug>/index.mdoc` using Markdoc format with YAML frontmatter.
 - Frontmatter fields: `title`, `date` (YYYY-MM-DD), `description`, `tags` (array), `cover` (image path).
-- Cover images go in `public/images/posts/` and are referenced as `/images/posts/<filename>`.
+- Cover images go in `public/images/posts/` and are referenced as `/images/posts/<filename>`. The cover is also the picture of the post when its link is shared.
 - Inline images for a post go in `public/images/posts/<slug>/` and are referenced as `/images/posts/<slug>/<filename>`.
-- Posts are rendered via Markdoc's HTML renderer with `prose prose-invert` styling.
-- Posts are sorted by date (newest first) on the blog listing page.
+- Posts are rendered by `Prose` and styled by `.sheet` in `globals.css`.
+- Posts are sorted by date (newest first) on the blog page.
 
 ## News
 
 - News items live in `src/content/news/<slug>/index.mdoc` (Keystatic `news` collection).
 - Frontmatter fields: `title`, `date` (YYYY-MM-DD, required), `category` (`talk` | `event` | `press`), `location`, `description`, `link` (optional). The `body` is unused in rendering.
-- Surfaced on the dedicated `/news` page (`NewsList`, client-side category filter) and as the homepage highlights (`NewsSection`, latest 5 + "View all" link).
-- The `/news` page must map news items to plain objects before passing to `NewsList` — the Keystatic `body` field is a function and cannot be serialized into a Client Component.
+- They stand on a paper tape (`NewsTape`): all of them on `/news`, with a choice of category that works without a script (radio buttons and CSS), and the latest five at the end of the home page.
 - Category labels and the `formatMonthYear` date formatter live in `src/lib/date.ts`.

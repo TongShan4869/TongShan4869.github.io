@@ -8,12 +8,14 @@ export class Steps {
   constructor() {
     Object.assign(this, { on: false, last: 2, H: 1, y: 0, z: 0, v: 0, goal: null, soft: 0, since: 0, put: 0, was: 0, moved: 0, dir: 1, finger: null, touch: false, locked: false, calm: false, came: 0, landed: -1e4 }); this.push = { last: -1e4, since: -1e4, dir: 0, sum: 0, peak: 0, low: 1e9, faded: false, spent: false, free: -1e4 };
     addEventListener('wheel', e => this.wheel(e), { passive: false }); addEventListener('keydown', e => this.key(e));
-    addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' && e.isPrimary && this.on && !this.locked && e.target.closest?.('.walk')) this.finger = { y: e.clientY, from: this.y, moved: false, track: [[e.timeStamp, e.clientY]] }; });
+    // within the walk the finger moves the page only through here (touch-action in globals.css). At its last place the finger decides: pushed up it scrolls on as usual, pulled down it goes one step back (gate)
+    addEventListener('pointerdown', e => { const walk = e.target.closest?.('.walk'), gate = !walk && e.target.closest?.('.about') && this.goal == null && Math.abs(scrollY - this.end) < 2; if (e.pointerType !== 'mouse' && e.isPrimary && this.on && !this.locked && (walk || gate)) this.finger = { y: e.clientY, from: this.y, moved: false, gate, track: [[e.timeStamp, e.clientY]] }; });
     addEventListener('pointermove', e => this.drag(e)); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => this.drop(e)); addEventListener('click', e => { if (e.timeStamp - (this.let ?? -1e4) < 120) { e.preventDefault(); e.stopPropagation(); } }, true);      // a finger that has moved the page has not pressed anything
     addEventListener('touchstart', () => { this.touch = true; }, { passive: true }); for (const n of ['touchend', 'touchcancel']) addEventListener(n, e => { this.touch = e.touches.length > 0; }, { passive: true });
   }
   // on = the page that is shown begins with a walk; H = how high the window is
-  use(on, H) { this.on = on; this.H = H; this.goal = this.finger = null; this.y = this.z = this.was = this.put = scrollY; this.v = 0; }
+  use(on, H) { const el = on && document.querySelector('.about'); if (el && el !== this.gate) { this.gate = el; let y0 = 0; el.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true }); el.addEventListener('touchmove', e => { if (this.finger?.gate && e.cancelable && e.touches.length === 1 && e.touches[0].clientY > y0) e.preventDefault(); }, { passive: false }); }
+    this.on = on; this.H = H; this.goal = this.finger = null; this.y = this.z = this.was = this.put = scrollY; this.v = 0; }
   get end() { return this.last * this.H; }
   get s() { return this.y / this.H; }
   get still() { return this.goal == null && !this.finger?.moved; }
@@ -41,7 +43,7 @@ export class Steps {
     const y = this.goal ?? scrollY; if (dir > 0 ? y >= this.end - 1 : y > this.end + 1) return; e.preventDefault(); if (this.goal == null || dir !== this.dir) this.step(dir);
   }
   drag(e) {
-    const f = this.finger; if (!f || e.pointerType === 'mouse' || !e.isPrimary) return; const y = e.clientY; if (!f.moved) { if (Math.abs(y - f.y) < 7) return; f.moved = true; f.y = y; f.from = this.y; this.goal = null; }
+    const f = this.finger; if (!f || e.pointerType === 'mouse' || !e.isPrimary) return; const y = e.clientY; if (!f.moved) { if (Math.abs(y - f.y) < 7) return; if (f.gate && y < f.y) { this.finger = null; return; } f.moved = true; f.y = y; f.from = this.y; this.goal = null; }
     f.track.push([e.timeStamp, y]); while (f.track.length > 2 && e.timeStamp - f.track[0][0] > 90) f.track.shift(); f.to = clamp(f.from - (y - f.y), 0, this.end);
   }
   drop(e) {

@@ -8,7 +8,7 @@ async function* walk(dir) { for (const f of await readdir(dir, { withFileTypes: 
 
 let pages = 0;
 for await (const file of walk(OUT)) {
-  if (file.endsWith(".txt") && !file.endsWith("robots.txt")) { await rm(file); continue; }      // what Next.js would have fetched when a link is pressed
+  if (file.endsWith(".txt") && !/robots\.txt$|LICENSE\.txt$/.test(file)) { await rm(file); continue; }      // what Next.js would have fetched when a link is pressed
   if (!file.endsWith(".html")) continue;
   const html = await readFile(file, "utf8");
   const plain = html
